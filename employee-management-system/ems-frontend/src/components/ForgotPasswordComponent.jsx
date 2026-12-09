@@ -1,8 +1,7 @@
 
 import { useState } from "react";
 import axios from "axios";
-
-const API_URL = "http://localhost:8080/api/auth/forgot-password";
+const API_URL = "https://employee-management-system-gtms.onrender.com/api/auth/forgot-password";
 
 function ForgotPasswordComponent() {
     const [email, setEmail] = useState("");
