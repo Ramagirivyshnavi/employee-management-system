@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 const attendanceApi = axios.create({
-    baseURL: 'http://localhost:8080/api/attendance',
+    baseURL: 'https://employee-management-system-gtms.onrender.com/api/attendance',
     withCredentials: true
 });
 
