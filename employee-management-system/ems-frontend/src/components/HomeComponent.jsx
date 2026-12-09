@@ -10,7 +10,7 @@ const HomeComponent = () => {
     const [departmentCount, setDepartmentCount] = useState(null);
 
     useEffect(() => {
-        axios.get('http://localhost:8080/api/employees', {
+            axios.get('https://employee-management-system-gtms.onrender.com/api/employees', {
             withCredentials: true
         })
             .then((response) => {
@@ -20,7 +20,7 @@ const HomeComponent = () => {
                 console.error('Unable to load employees:', error);
             });
 
-        axios.get('http://localhost:8080/api/departments', {
+            axios.get('https://employee-management-system-gtms.onrender.com/api/departments', {
             withCredentials: true
         })
             .then((response) => {
