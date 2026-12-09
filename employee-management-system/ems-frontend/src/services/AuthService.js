@@ -1,7 +1,7 @@
 
 import axios from "axios";
 
-const AUTH_API = "http://localhost:8080/api/auth";
+const AUTH_API = "https://employee-management-system-gtms.onrender.com/api/auth";
 
 const AuthService = {
     register: (adminData) => {
