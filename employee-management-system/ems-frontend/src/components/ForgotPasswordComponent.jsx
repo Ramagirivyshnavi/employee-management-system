@@ -2,7 +2,6 @@
 import { useState } from "react";
 import axios from "axios";
 const API_URL = "https://employee-management-system-gtms.onrender.com/api/auth/forgot-password";
-
 function ForgotPasswordComponent() {
     const [email, setEmail] = useState("");
     const [otp, setOtp] = useState("");
@@ -11,7 +10,6 @@ function ForgotPasswordComponent() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-
     const sendOtp = async (e) => {
         e.preventDefault();
         setMessage("");
