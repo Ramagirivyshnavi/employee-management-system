@@ -1,8 +1,6 @@
 
 package net.javaguides.ems_backend.config;
-
 import net.javaguides.ems_backend.repository.AdminRepository;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
