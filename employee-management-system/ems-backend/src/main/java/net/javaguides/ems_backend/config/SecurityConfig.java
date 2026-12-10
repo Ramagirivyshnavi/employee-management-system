@@ -114,7 +114,6 @@ configuration.setAllowedOrigins(List.of(
         "https://ems-workforce-management.netlify.app"
 ));
 
-
         configuration.setAllowedMethods(List.of(
                 "GET", "POST", "PUT", "DELETE", "OPTIONS"
         ));
