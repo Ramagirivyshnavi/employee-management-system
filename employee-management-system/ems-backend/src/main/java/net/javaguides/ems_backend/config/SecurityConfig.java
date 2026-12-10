@@ -108,12 +108,14 @@ public class SecurityConfig {
 
 
         CorsConfiguration configuration = new CorsConfiguration();
+        
+configuration.setAllowedOrigins(List.of(
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://localhost:3001",
+        "https://ems-workforce-management.netlify.app"
+));
 
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:3000",
-                "http://localhost:5173",
-                "http://localhost:3001"
-        ));
 
         configuration.setAllowedMethods(List.of(
                 "GET", "POST", "PUT", "DELETE", "OPTIONS"
