@@ -45,7 +45,6 @@ public class SecurityConfig {
                 .orElseThrow(() ->
                         new UsernameNotFoundException("Admin account not found"));
     }
-
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration) {
