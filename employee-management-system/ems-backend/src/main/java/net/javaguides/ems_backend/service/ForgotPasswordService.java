@@ -1,24 +1,40 @@
+
 package net.javaguides.ems_backend.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import net.javaguides.ems_backend.entity.Admin;
 import net.javaguides.ems_backend.repository.AdminRepository;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.security.SecureRandom;
 
 @Service
 public class ForgotPasswordService {
 
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JavaMailSender mailSender;
+    private final ObjectMapper objectMapper;
+
+    @Value("${RESEND_API_KEY}")
+    private String resendApiKey;
+
+    @Value("${RESEND_FROM_EMAIL:onboarding@resend.dev}")
+    private String resendFromEmail;
+
+    private final HttpClient httpClient = HttpClient.newHttpClient();
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -31,10 +47,11 @@ public class ForgotPasswordService {
     public ForgotPasswordService(
             AdminRepository adminRepository,
             PasswordEncoder passwordEncoder,
-            JavaMailSender mailSender) {
+            ObjectMapper objectMapper) {
+
         this.adminRepository = adminRepository;
         this.passwordEncoder = passwordEncoder;
-        this.mailSender = mailSender;
+        this.objectMapper = objectMapper;
     }
 
     public void sendOtp(String email) {
@@ -64,27 +81,90 @@ public class ForgotPasswordService {
         otpStorage.put(normalizedEmail, data);
 
         try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setTo(admin.getEmail());
-            message.setSubject("EMS Password Reset OTP");
-            message.setText(
+            sendEmail(
+                    admin.getEmail(),
+                    "EMS Password Reset OTP",
                     "Hello " + admin.getName() + ",\n\n"
                             + "Your password reset OTP is: " + otp + "\n\n"
                             + "This OTP expires in 5 minutes.\n"
                             + "Do not share this code with anyone."
             );
 
-            mailSender.send(message);
-            } catch (RuntimeException ex) {
-    otpStorage.remove(normalizedEmail, data);
+        } catch (RuntimeException ex) {
 
-    System.err.println("Failed to send password reset OTP:");
-    ex.printStackTrace();
+            otpStorage.remove(normalizedEmail, data);
 
-    throw new IllegalStateException(
-            "Unable to send OTP. Please check the email configuration."
-    );
-}
+            System.err.println(
+                    "Failed to send password reset OTP: "
+                            + ex.getMessage()
+            );
+
+            throw new IllegalStateException(
+                    "Unable to send OTP. Please check the email configuration."
+            );
+        }
+    }
+
+    private void sendEmail(
+            String recipient,
+            String subject,
+            String text) {
+
+        Map<String, Object> payload = Map.of(
+                "from", resendFromEmail,
+                "to", List.of(recipient),
+                "subject", subject,
+                "text", text
+        );
+
+        try {
+            String requestBody =
+                    objectMapper.writeValueAsString(payload);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("https://api.resend.com/emails"))
+                    .header(
+                            "Authorization",
+                            "Bearer " + resendApiKey
+                    )
+                    .header(
+                            "Content-Type",
+                            "application/json"
+                    )
+                    .POST(
+                            HttpRequest.BodyPublishers.ofString(requestBody)
+                    )
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(
+                    request,
+                    HttpResponse.BodyHandlers.ofString()
+            );
+
+            if (response.statusCode() < 200
+                    || response.statusCode() >= 300) {
+
+                throw new IllegalStateException(
+                        "Resend API returned HTTP "
+                                + response.statusCode()
+                                + ": " + response.body()
+                );
+            }
+
+        } catch (InterruptedException ex) {
+
+            Thread.currentThread().interrupt();
+
+            throw new IllegalStateException(
+                    "Email sending was interrupted.", ex
+            );
+
+        } catch (IOException ex) {
+
+            throw new IllegalStateException(
+                    "Could not connect to Resend.", ex
+            );
+        }
     }
 
     @Transactional
@@ -168,4 +248,5 @@ public class ForgotPasswordService {
         }
     }
 }
+
 
