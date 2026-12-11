@@ -75,13 +75,16 @@ public class ForgotPasswordService {
             );
 
             mailSender.send(message);
+            } catch (RuntimeException ex) {
+    otpStorage.remove(normalizedEmail, data);
 
-        } catch (RuntimeException ex) {
-            otpStorage.remove(normalizedEmail, data);
-            throw new IllegalStateException(
-                    "Unable to send OTP. Please check the email configuration."
-            );
-        }
+    System.err.println("Failed to send password reset OTP:");
+    ex.printStackTrace();
+
+    throw new IllegalStateException(
+            "Unable to send OTP. Please check the email configuration."
+    );
+}
     }
 
     @Transactional
