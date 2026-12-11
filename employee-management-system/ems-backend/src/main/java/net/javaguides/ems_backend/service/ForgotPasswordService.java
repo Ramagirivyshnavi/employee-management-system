@@ -1,7 +1,6 @@
 
 package net.javaguides.ems_backend.service;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import net.javaguides.ems_backend.entity.Admin;
 import net.javaguides.ems_backend.repository.AdminRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +23,7 @@ public class ForgotPasswordService {
 
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
 
     @Value("${RESEND_API_KEY}")
     private String resendApiKey;
@@ -45,7 +44,7 @@ public class ForgotPasswordService {
     public ForgotPasswordService(
             AdminRepository adminRepository,
             PasswordEncoder passwordEncoder,
-            ObjectMapper objectMapper) {
+           JsonMapper objectMapper) {
 
         this.adminRepository = adminRepository;
         this.passwordEncoder = passwordEncoder;
