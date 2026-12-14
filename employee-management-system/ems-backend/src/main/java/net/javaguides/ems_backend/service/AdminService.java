@@ -24,23 +24,28 @@ public class AdminService {
     @Transactional
     public Admin registerFirstAdmin(AdminRegistrationDto dto) {
 
-        if (adminRepository.count() > 0) {
-            throw new IllegalStateException(
-                    "An admin account already exists. Registration is closed."
-            );
-        }
-
-        if (dto.getName() == null || dto.getName().isBlank()
+        if (dto == null
+                || dto.getName() == null || dto.getName().isBlank()
                 || dto.getEmail() == null || dto.getEmail().isBlank()
-                || dto.getPassword() == null || dto.getPassword().length() < 8) {
+                || dto.getPassword() == null
+                || dto.getPassword().length() < 8) {
             throw new IllegalArgumentException(
                     "Enter a name, valid email, and password of at least 8 characters."
             );
         }
 
+        String normalizedEmail =
+                dto.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+
+        if (adminRepository.existsByEmail(normalizedEmail)) {
+            throw new IllegalArgumentException(
+                    "This email is already registered."
+            );
+        }
+
         Admin admin = new Admin();
         admin.setName(dto.getName().trim());
-        admin.setEmail(dto.getEmail().trim().toLowerCase());
+        admin.setEmail(normalizedEmail);
         admin.setPassword(passwordEncoder.encode(dto.getPassword()));
 
         return adminRepository.save(admin);
