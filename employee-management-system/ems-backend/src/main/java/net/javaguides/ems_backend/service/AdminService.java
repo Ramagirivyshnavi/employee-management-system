@@ -4,9 +4,11 @@ package net.javaguides.ems_backend.service;
 import net.javaguides.ems_backend.dto.AdminRegistrationDto;
 import net.javaguides.ems_backend.entity.Admin;
 import net.javaguides.ems_backend.repository.AdminRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Locale;
 
@@ -18,7 +20,8 @@ public class AdminService {
 
     public AdminService(
             AdminRepository adminRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder
+    ) {
         this.adminRepository = adminRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -39,24 +42,30 @@ public class AdminService {
             );
         }
 
-        String normalizedEmail =
-                dto.getEmail().trim().toLowerCase(Locale.ROOT);
+        String name = dto.getName().trim();
+        String email = dto.getEmail().trim().toLowerCase(Locale.ROOT);
 
-        if (adminRepository.existsByEmail(normalizedEmail)) {
+        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             throw new IllegalArgumentException(
-                    "This email is already registered."
+                    "Please enter a valid email address."
+            );
+        }
+
+        if (adminRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "An account with this email already exists."
             );
         }
 
         Admin admin = new Admin();
-        admin.setName(dto.getName().trim());
-        admin.setEmail(normalizedEmail);
-        admin.setPassword(
-                passwordEncoder.encode(dto.getPassword())
-        );
+        admin.setName(name);
+        admin.setEmail(email);
+        admin.setPassword(passwordEncoder.encode(dto.getPassword()));
 
         return adminRepository.save(admin);
     }
 }
+
 
 
