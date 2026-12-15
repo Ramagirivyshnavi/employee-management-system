@@ -1,126 +1,88 @@
 
-
-
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 const HeaderComponent = () => {
-  const location = useLocation();
+    const location = useLocation();
+    const [menuOpen, setMenuOpen] = useState(false);
 
-  const navLinkClass = (path) =>
-    `nav-link ems-nav-link ${
-      location.pathname === path ? 'active' : ''
-    }`;
+    const closeMenu = () => setMenuOpen(false);
 
-  return (
-    <header>
-      <nav className="navbar navbar-expand-lg navbar-dark ems-navbar">
-        <div className="container-fluid">
+    const navLinkClass = (path) =>
+        `nav-link ems-nav-link ${
+            location.pathname === path ? 'active' : ''
+        }`;
 
-          <Link className="navbar-brand" to="/">
-            Employee Management System
-          </Link>
+    return (
+        <header>
+            <nav className="navbar navbar-expand-lg navbar-dark ems-navbar">
+                <div className="container-fluid">
 
-          <button
-            className="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#emsNavbar"
-            aria-controls="emsNavbar"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-          >
-            <span className="navbar-toggler-icon"></span>
-          </button>
+                    <Link
+                        className="navbar-brand"
+                        to="/"
+                        onClick={closeMenu}
+                    >
+                        Employee Management System
+                    </Link>
 
-          <div className="collapse navbar-collapse" id="emsNavbar">
-            <ul className="navbar-nav ms-auto">
+                    <button
+                        className="navbar-toggler"
+                        type="button"
+                        onClick={() => setMenuOpen((prev) => !prev)}
+                        aria-controls="emsNavbar"
+                        aria-expanded={menuOpen}
+                        aria-label="Toggle navigation"
+                    >
+                        <span className="navbar-toggler-icon"></span>
+                    </button>
 
-              <li className="nav-item">
-                <Link className={navLinkClass('/')} to="/">
-                  Home
-                </Link>
-              </li>
+                    <div
+                        className={`collapse navbar-collapse ${
+                            menuOpen ? 'show' : ''
+                        }`}
+                        id="emsNavbar"
+                    >
+                        <ul className="navbar-nav ms-auto">
 
-              <li className="nav-item">
-                <Link className={navLinkClass('/employees')} to="/employees">
-                  Employees
-                </Link>
-              </li>
+                            <li className="nav-item">
+                                <Link
+                                    className={navLinkClass('/')}
+                                    to="/"
+                                    onClick={closeMenu}
+                                >
+                                    Home
+                                </Link>
+                            </li>
 
-              <li className="nav-item">
-                <Link className={navLinkClass('/departments')} to="/departments">
-                  Departments
-                </Link>
-              </li>
+                            <li className="nav-item">
+                                <Link
+                                    className={navLinkClass('/employees')}
+                                    to="/employees"
+                                    onClick={closeMenu}
+                                >
+                                    Employees
+                                </Link>
+                            </li>
 
-            </ul>
-          </div>
+                            <li className="nav-item">
+                                <Link
+                                    className={navLinkClass('/departments')}
+                                    to="/departments"
+                                    onClick={closeMenu}
+                                >
+                                    Departments
+                                </Link>
+                            </li>
 
-        </div>
-      </nav>
-    </header>
-  );
+                        </ul>
+                    </div>
+
+                </div>
+            </nav>
+        </header>
+    );
 };
 
 export default HeaderComponent;
 
-
-
-
-// import React from 'react'
-// import { Link } from 'react-router-dom'
-
-// const HeaderComponent = () => {
-//   return (
-//     <header>
-//       <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
-//         <div className="container-fluid">
-
-//           <Link className="navbar-brand" to="/">
-//             Employee Management System
-//           </Link>
-
-//           <button
-//             className="navbar-toggler"
-//             type="button"
-//             data-bs-toggle="collapse"
-//             data-bs-target="#emsNavbar"
-//             aria-controls="emsNavbar"
-//             aria-expanded="false"
-//             aria-label="Toggle navigation"
-//           >
-//             <span className="navbar-toggler-icon"></span>
-//           </button>
-
-//           <div className="collapse navbar-collapse" id="emsNavbar">
-//             <ul className="navbar-nav ms-auto">
-
-//               <li className="nav-item">
-//                 <Link className="nav-link" to="/">
-//                   Home
-//                 </Link>
-//               </li>
-
-//               <li className="nav-item">
-//                 <Link className="nav-link" to="/employees">
-//                   Employees
-//                 </Link>
-//               </li>
-
-//               <li className="nav-item">
-//                 <Link className="nav-link" to="/departments">
-//                   Departments
-//                 </Link>
-//               </li>
-
-//             </ul>
-//           </div>
-
-//         </div>
-//       </nav>
-//     </header>
-//   )
-// }
-
-// export default HeaderComponent
